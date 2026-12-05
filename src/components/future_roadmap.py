@@ -48,6 +48,13 @@ def render_future_works_tab() -> None:
                 st.markdown(f"**{title}**")
                 st.write(body)
 
+    with st.expander("Why Do These Recommendations Matter for Everyday Voters?", expanded=False):
+        st.markdown(
+            "- **Shorter Queues:** Adding streams to isolated high-load schools directly cuts election-day wait times.\n"
+            "- **Cleaner Voter Rolls:** Auditing zero-variance centres before gazettement ensures transparent, verifiable stream counts.\n"
+            "- **Equal Access Everywhere:** Adjusting thresholds in ASAL counties ensures rural voters receive the same attention as urban hubs."
+        )
+
     st.markdown("---")
 
     # Part 2: v2.0 Future Works Roadmap

@@ -20,6 +20,7 @@ from src.data_loader import (
     load_test_eval_v11,
     load_test_predictions,
 )
+from src.security import check_session_rate_limit, inject_seo_metadata, render_boot_sequence
 
 
 def main() -> None:
@@ -29,6 +30,13 @@ def main() -> None:
         initial_sidebar_state="expanded",
     )
     inject_editorial_css()
+    inject_seo_metadata()
+
+    if not check_session_rate_limit():
+        st.warning("Rate limit reached. Please wait a few seconds before sending more requests.")
+        st.stop()
+
+    render_boot_sequence()
 
     # Load Gold Parquet, GeoJSON, and pre-serialized v1.1 ML artifacts (zero-retrain runtime)
     df_centres = load_centres_data()

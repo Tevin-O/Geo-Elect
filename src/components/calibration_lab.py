@@ -112,10 +112,10 @@ def render_calibration_tab(
             title=f"Holdout Test Confusion Matrix (n={len(y_true):,}, tau={tau:.2f})",
             template="plotly_white",
             height=330,
-            margin=dict(l=10, r=10, t=40, b=10),
+            margin=dict(l=10, r=10, t=45, b=10),
             yaxis=dict(autorange="reversed"),
         )
-        st.plotly_chart(fig_cm, width="stretch")
+        st.plotly_chart(fig_cm, config={"displayModeBar": True, "responsive": True})
 
     with sweep_col:
         st.markdown("**Threshold Sweep Summary (Calibrated v1.1)**")
@@ -155,10 +155,10 @@ def render_calibration_tab(
             yaxis_title="True Positive Rate",
             template="plotly_white",
             height=370,
-            margin=dict(l=10, r=10, t=40, b=10),
+            margin=dict(l=10, r=10, t=45, b=10),
             legend=dict(font=dict(size=10), yanchor="bottom", y=0.02, xanchor="right", x=0.98),
         )
-        st.plotly_chart(fig_roc, width="stretch")
+        st.plotly_chart(fig_roc, config={"displayModeBar": True, "responsive": True})
 
     with c_pr:
         fig_pr = go.Figure()
@@ -179,10 +179,10 @@ def render_calibration_tab(
             yaxis_title="Precision",
             template="plotly_white",
             height=370,
-            margin=dict(l=10, r=10, t=40, b=10),
+            margin=dict(l=10, r=10, t=45, b=10),
             legend=dict(font=dict(size=10), yanchor="top", y=0.98, xanchor="right", x=0.98),
         )
-        st.plotly_chart(fig_pr, width="stretch")
+        st.plotly_chart(fig_pr, config={"displayModeBar": True, "responsive": True})
 
     with st.expander("Bias-Variance Diagnostic Benchmark Table", expanded=False):
         st.dataframe(pd.DataFrame(benchmarks["table"]), width="stretch", hide_index=True)
@@ -229,5 +229,15 @@ def render_calibration_tab(
             template="plotly_white",
             height=320,
         )
-        fig_asal.update_layout(margin=dict(l=10, r=10, t=40, b=10))
-        st.plotly_chart(fig_asal, width="stretch")
+        fig_asal.update_layout(
+            margin=dict(l=10, r=10, t=50, b=60),
+            legend=dict(orientation="h", yanchor="top", y=-0.18, xanchor="center", x=0.5),
+        )
+        st.plotly_chart(fig_asal, config={"displayModeBar": True, "responsive": True})
+
+    with st.expander("What Do These Calibration & Fairness Metrics Mean?", expanded=False):
+        st.markdown(
+            "- **Brier Score (`0.1600`):** Measures how trustworthy the risk percentage is (lower is better; `0.0` is perfect).\n"
+            "- **Recall vs. Precision:** Recall is the share of truly overcrowded stations we catch; Precision is how often an alert is a genuine bottleneck.\n"
+            "- **ASAL Fairness Gap:** Because rural ASAL counties have 3x sparser OpenStreetMap coverage, lowering the alert threshold (`tau = 0.20`) prevents marginalized voters from being overlooked."
+        )

@@ -244,8 +244,12 @@ def render_xai_simulator_tab(
             height=350,
         )
         fig_shap_local.add_vline(x=0, line_color=PALETTE["muted_slate"], line_width=1)
-        fig_shap_local.update_layout(margin=dict(l=10, r=10, t=40, b=10), yaxis_title="")
-        st.plotly_chart(fig_shap_local, width="stretch")
+        fig_shap_local.update_layout(
+            margin=dict(l=10, r=10, t=55, b=55),
+            yaxis_title="",
+            legend=dict(orientation="h", yanchor="top", y=-0.16, xanchor="center", x=0.5),
+        )
+        st.plotly_chart(fig_shap_local, config={"displayModeBar": True, "responsive": True})
 
     with r_col:
         ldf = lime_df.copy()
@@ -262,8 +266,19 @@ def render_xai_simulator_tab(
             height=350,
         )
         fig_lime.add_vline(x=0, line_color=PALETTE["muted_slate"], line_width=1)
-        fig_lime.update_layout(margin=dict(l=10, r=10, t=40, b=10), yaxis_title="")
-        st.plotly_chart(fig_lime, width="stretch")
+        fig_lime.update_layout(
+            margin=dict(l=10, r=10, t=55, b=55),
+            yaxis_title="",
+            legend=dict(orientation="h", yanchor="top", y=-0.16, xanchor="center", x=0.5),
+        )
+        st.plotly_chart(fig_lime, config={"displayModeBar": True, "responsive": True})
+
+    with st.expander("How to Read SHAP & LIME Charts (Plain-English Guide)", expanded=False):
+        st.markdown(
+            "- **Red Bars (Increases Risk):** Factors pushing this polling centre toward overcrowding (e.g., too few streams, high county transfer pressure, or zero nearby schools within 1 km).\n"
+            "- **Teal Bars (Reduces Risk):** Factors helping keep queues manageable (e.g., extra streams or nearby alternative centres).\n"
+            "- **Permutation Importance (below):** Shows how much overall AI accuracy drops when each factor is scrambled—proving **allocated streams** and **ward centre density** are the #1 drivers of crowding."
+        )
 
     # 4. Global Feature Drivers (Permutation Shuffle + Mean |SHAP|)
     st.markdown("#### Global Model Drivers Across All 27,187 Centres")
@@ -281,8 +296,8 @@ def render_xai_simulator_tab(
             color_discrete_sequence=[PALETTE["amber"]],
             height=340,
         )
-        fig_perm.update_layout(margin=dict(l=10, r=10, t=40, b=10))
-        st.plotly_chart(fig_perm, width="stretch")
+        fig_perm.update_layout(margin=dict(l=10, r=10, t=45, b=10))
+        st.plotly_chart(fig_perm, config={"displayModeBar": True, "responsive": True})
 
     with g2:
         global_df = compute_global_shap_summary(test_pred_df)
@@ -297,5 +312,5 @@ def render_xai_simulator_tab(
             color_discrete_sequence=[PALETTE["navy"]],
             height=340,
         )
-        fig_imp.update_layout(margin=dict(l=10, r=10, t=40, b=10))
-        st.plotly_chart(fig_imp, width="stretch")
+        fig_imp.update_layout(margin=dict(l=10, r=10, t=45, b=10))
+        st.plotly_chart(fig_imp, config={"displayModeBar": True, "responsive": True})

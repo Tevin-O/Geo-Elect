@@ -53,8 +53,8 @@ def render_geospatial_tab(
             title="ECVR Enrolment Volume & Efficiency (%) by Region and Resource Tier",
             height=500,
         )
-        fig_sun.update_layout(margin=dict(l=10, r=10, t=45, b=10))
-        st.plotly_chart(fig_sun, width="stretch")
+        fig_sun.update_layout(margin=dict(l=10, r=10, t=50, b=10))
+        st.plotly_chart(fig_sun, config={"displayModeBar": True, "responsive": True})
 
     with st.expander("What Do These Figures Mean? (Reading the Sunburst)", expanded=False):
         st.markdown(
@@ -117,7 +117,7 @@ def render_geospatial_tab(
                     )
                 )
         fig_map.update_layout(margin=dict(l=0, r=0, t=10, b=0))
-        st.plotly_chart(fig_map, width="stretch")
+        st.plotly_chart(fig_map, config={"displayModeBar": True, "responsive": True})
     else:
         st.info("No county polygons match the active global filters.")
 
@@ -149,8 +149,8 @@ def render_geospatial_tab(
             title="Regional Transfer Pressure Distribution (%)",
             height=420,
         )
-        fig_box.update_layout(showlegend=False, xaxis_tickangle=-30, margin=dict(l=10, r=10, t=40, b=10))
-        st.plotly_chart(fig_box, width="stretch")
+        fig_box.update_layout(showlegend=False, xaxis_tickangle=-30, margin=dict(l=10, r=10, t=45, b=10))
+        st.plotly_chart(fig_box, config={"displayModeBar": True, "responsive": True})
 
     with col_tbl:
         st.markdown("**Regional Summary Table**")

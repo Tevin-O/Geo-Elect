@@ -14,6 +14,7 @@ from src.config import (
     MACRO_RECONCILIATION,
     PALETTE,
 )
+from src.security import sanitize_search_query
 
 
 def render_overview_tab(df_filtered: pd.DataFrame, df_full: pd.DataFrame) -> None:
@@ -120,13 +121,20 @@ def render_overview_tab(df_filtered: pd.DataFrame, df_full: pd.DataFrame) -> Non
         )
         fig_recon.update_layout(
             barmode="group",
-            title="IEBC vs. ELOG ECVR Reconciliation Volume",
+            title=dict(text="IEBC vs. ELOG ECVR Reconciliation Volume", x=0.01, y=0.96),
             template="plotly_white",
-            height=300,
-            margin=dict(l=10, r=10, t=40, b=10),
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left"),
+            height=340,
+            margin=dict(l=10, r=10, t=55, b=65),
+            legend=dict(
+                orientation="h",
+                yanchor="top",
+                y=-0.18,
+                xanchor="center",
+                x=0.5,
+                font=dict(size=12),
+            ),
         )
-        st.plotly_chart(fig_recon, width="stretch")
+        st.plotly_chart(fig_recon, config={"displayModeBar": True, "responsive": True})
 
     st.markdown("---")
 
@@ -173,8 +181,11 @@ def render_overview_tab(df_filtered: pd.DataFrame, df_full: pd.DataFrame) -> Non
         line_color=PALETTE["amber"],
         annotation_text="Bottleneck Threshold (550)",
     )
-    fig_scatter.update_layout(margin=dict(l=10, r=10, t=30, b=10))
-    st.plotly_chart(fig_scatter, width="stretch")
+    fig_scatter.update_layout(
+        margin=dict(l=10, r=10, t=45, b=60),
+        legend=dict(orientation="h", yanchor="top", y=-0.16, xanchor="center", x=0.5),
+    )
+    st.plotly_chart(fig_scatter, config={"displayModeBar": True, "responsive": True})
 
     with st.expander("What Do These Figures Mean? (Plain-English Guide)", expanded=False):
         st.markdown(
@@ -194,7 +205,13 @@ def render_overview_tab(df_filtered: pd.DataFrame, df_full: pd.DataFrame) -> Non
             ],
         )
     with f2:
-        search_q = st.text_input("Search by Centre or County Name", placeholder="e.g., Kikuyu, Kayole, Mombasa...")
+        raw_search_q = st.text_input(
+            "Search by Centre or County Name",
+            placeholder="e.g., Kikuyu, Kayole, Mombasa...",
+            max_chars=64,
+            help="Enter a polling centre or county name to filter the audit table (sanitized against script injection).",
+        )
+        search_q = sanitize_search_query(raw_search_q)
 
     if audit_mode.startswith("Zero-Variance"):
         table_df = anomalies.copy()
