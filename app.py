@@ -45,9 +45,18 @@ def _run_dashboard() -> None:
         render_404_page(requested_page)
         st.stop()
 
-    render_boot_sequence()
+    render_boot_sequence(
+        preload_steps=[
+            (15, "[BOOT 1/6] Initializing Kenya Election Watch 2027 Civic Telemetry Engine...", None),
+            (32, "[DATA 2/6] Mounting Gold-Layer IEBC Register (27,187 centres | 45,931 streams)...", load_centres_data),
+            (50, "[GEO 3/6] Loading County Boundaries & 500m Rally Catchments (47 counties)...", lambda: (load_county_geospatial(), load_rally_catchments())),
+            (68, "[ML-v1.1 4/6] Loading Isotonically Calibrated XGBoost & SHAP/LIME Artifacts...", load_ml_artifacts),
+            (86, "[EVAL 5/6] Loading Holdout Test Benchmarks & Precomputed SHAP Values...", lambda: (load_test_eval_v11(), load_test_predictions(), load_model_benchmarks())),
+            (100, "[READY 6/6] All datasets & models cached. Launching Dashboard...", None),
+        ]
+    )
 
-    # Load Gold Parquet, GeoJSON, and pre-serialized v1.1 ML artifacts (zero-retrain runtime)
+    # Retrieve already-cached Gold Parquet, GeoJSON, and pre-serialized v1.1 ML artifacts
     df_centres = load_centres_data()
     gdf_counties, geojson_dict = load_county_geospatial()
     gdf_rally = load_rally_catchments()

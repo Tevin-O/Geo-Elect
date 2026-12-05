@@ -138,23 +138,24 @@ def inject_seo_metadata() -> None:
     )
 
 
-def render_boot_sequence() -> None:
-    """Render a 5-6 second civic-intelligence boot animation once per visitor session."""
+def render_boot_sequence(preload_steps: list[tuple[int, str, object]] | None = None) -> None:
+    """Render a 5-6s civic-intelligence boot animation while preloading cached assets."""
     if st.session_state.get("_boot_complete", False):
         return
 
     placeholder = st.empty()
     progress_bar = st.progress(0)
-    steps = [
-        (15, "[BOOT 1/6] Initializing Kenya Election Watch 2027 Civic Telemetry Engine..."),
-        (32, "[DATA 2/6] Mounting Gold-Layer IEBC Register (27,187 centres | 45,931 streams | 22.02M voters)..."),
-        (50, "[RECON 3/6] Reconciling IEBC Press Release vs. ELOG ECVR Snapshot (47 counties | +25.01% delta)..."),
-        (68, "[AUDIT 4/6] Scanning intra-centre stream variance (819 zero-variance anomalies isolated)..."),
-        (86, "[ML-v1.1 5/6] Loading Isotonically Calibrated XGBoost (Brier 0.1600) + SHAP & LIME Explainers..."),
-        (100, "[READY 6/6] Security shields active (XSRF + Input Sanitizer + Bot Filter). Launching Dashboard..."),
+    steps = preload_steps or [
+        (15, "[BOOT 1/6] Initializing Kenya Election Watch 2027 Civic Telemetry Engine...", None),
+        (32, "[DATA 2/6] Mounting Gold-Layer IEBC Register (27,187 centres | 45,931 streams | 22.02M voters)...", None),
+        (50, "[RECON 3/6] Reconciling IEBC Press Release vs. ELOG ECVR Snapshot (47 counties | +25.01% delta)...", None),
+        (68, "[AUDIT 4/6] Scanning intra-centre stream variance (819 zero-variance anomalies isolated)...", None),
+        (86, "[ML-v1.1 5/6] Loading Isotonically Calibrated XGBoost (Brier 0.1600) + SHAP & LIME Explainers...", None),
+        (100, "[READY 6/6] Security shields active (XSRF + Input Sanitizer + Bot Filter). Launching Dashboard...", None),
     ]
     rendered_lines: list[str] = []
-    for pct, line in steps:
+    for pct, line, loader_fn in steps:
+        t0 = time.monotonic()
         rendered_lines.append(line)
         code_block = "\n".join(rendered_lines)
         placeholder.markdown(
@@ -168,9 +169,13 @@ def render_boot_sequence() -> None:
             unsafe_allow_html=True,
         )
         progress_bar.progress(pct)
-        time.sleep(0.85)
+        if callable(loader_fn):
+            loader_fn()
+        elapsed = time.monotonic() - t0
+        if elapsed < 0.85:
+            time.sleep(0.85 - elapsed)
 
-    time.sleep(0.45)
+    time.sleep(0.35)
     placeholder.empty()
     progress_bar.empty()
     st.session_state["_boot_complete"] = True
