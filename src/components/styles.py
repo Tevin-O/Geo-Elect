@@ -8,7 +8,7 @@ from src.config import PALETTE
 
 
 def inject_editorial_css() -> None:
-    """Apply clean, light-first editorial typography and tabular-numeral KPI styling."""
+    """Apply clean, spacious, light-first editorial typography and tabular-numeral styling."""
     st.markdown(
         f"""
         <style>
@@ -18,9 +18,8 @@ def inject_editorial_css() -> None:
             font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
         }}
         .block-container {{
-            padding-top: 1.5rem;
-            padding-bottom: 2.5rem;
-            max-width: 1440px;
+            padding: 1.25rem 2.25rem 2.75rem 2.25rem;
+            max-width: 100%;
         }}
         h1, h2, h3, h4 {{
             color: {PALETTE["navy"]};
@@ -29,9 +28,9 @@ def inject_editorial_css() -> None:
         .kpi-card {{
             background: {PALETTE["white"]};
             border: 1px solid {PALETTE["border"]};
-            border-radius: 6px;
-            padding: 0.9rem 1.05rem;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            border-radius: 8px;
+            padding: 0.95rem 1.1rem;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
             height: 100%;
         }}
         .kpi-label {{
@@ -59,9 +58,19 @@ def inject_editorial_css() -> None:
             background: {PALETTE["white"]};
             border: 1px solid {PALETTE["border"]};
             border-left: 5px solid {PALETTE["navy"]};
-            border-radius: 6px;
-            padding: 1rem 1.25rem;
+            border-radius: 8px;
+            padding: 1.1rem 1.4rem;
             margin-bottom: 1rem;
+        }}
+        .stTabs [data-baseweb="tab-list"] {{
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }}
+        .stTabs [data-baseweb="tab"] {{
+            padding: 0.55rem 0.95rem;
+            border-radius: 6px 6px 0 0;
+            font-weight: 600;
+            font-size: 0.9rem;
         }}
         </style>
         """,

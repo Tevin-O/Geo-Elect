@@ -12,11 +12,15 @@ PARQUET_PATH = DATA_DIR / "supervised_bottleneck_features.parquet"
 COUNTY_GEOJSON_PATH = DATA_DIR / "kenya_electoral_intelligence_map.geojson"
 RALLY_GEOJSON_PATH = DATA_DIR / "rally_500m_catchment_zones.geojson"
 
-# Serialized model artifact paths
+# Serialized model artifact paths (v1.0 & v1.1)
 SCALER_PATH = MODELS_DIR / "scaler.joblib"
 XGB_MODEL_PATH = MODELS_DIR / "xgb_bottleneck_tuned.joblib"
+XGB_V11_WEIGHTED_PATH = MODELS_DIR / "xgb_v11_weighted.joblib"
+XGB_V11_CALIBRATED_PATH = MODELS_DIR / "xgb_v11_calibrated.joblib"
 SHAP_EXPLAINER_PATH = MODELS_DIR / "shap_explainer.joblib"
+SHAP_VALUES_TEST_PATH = MODELS_DIR / "shap_values_test.npy"
 LIME_REFERENCE_PATH = MODELS_DIR / "lime_reference.joblib"
+TEST_EVAL_V11_PATH = MODELS_DIR / "test_eval_v11.npz"
 TEST_PREDICTIONS_PATH = MODELS_DIR / "test_predictions.parquet"
 BENCHMARKS_PATH = MODELS_DIR / "model_benchmarks.json"
 
@@ -46,6 +50,32 @@ BOTTLENECK_STREAM_THRESHOLD = 550
 IEBC_STATUTORY_CAP = 700
 RANDOM_STATE = 42
 
+# ASAL Frontier Counties (Kenya Equalization Fund / Arid & Semi-Arid classification)
+ASAL_COUNTIES = {
+    "TURKANA",
+    "MARSABIT",
+    "MANDERA",
+    "WAJIR",
+    "GARISSA",
+    "TANA RIVER",
+    "ISIOLO",
+    "SAMBURU",
+    "WEST POKOT",
+    "BARINGO",
+    "LAIKIPIA",
+    "NAROK",
+    "KAJIADO",
+    "KWALE",
+    "KILIFI",
+    "LAMU",
+    "TAITA TAVETA",
+    "KITUI",
+    "MAKUENI",
+    "THARAKA NITHI",
+    "EMBU",
+    "NYERI",
+}
+
 # Verified macro reconciliation constants (IEBC Press Release 23 Apr 2026 vs Enriched ELOG ECVR)
 MACRO_RECONCILIATION = {
     "iebc_counties": 47,
@@ -58,16 +88,6 @@ MACRO_RECONCILIATION = {
     "delta_enrolments_pct": 25.01,
     "delta_transfers": 84_220,
     "delta_transfers_pct": 52.83,
-}
-
-# Verified inferential regional statistics (Kruskal-Wallis & Tukey HSD)
-REGIONAL_STATS_SUMMARY = {
-    "shapiro_w": 0.9261,
-    "shapiro_p": 0.0055,
-    "levene_w": 0.9464,
-    "levene_p": 0.4735,
-    "kruskal_h": 17.3808,
-    "kruskal_p": 0.0080,
 }
 
 # Institutional civic-analytics palette (light-first, high-contrast, no neon)

@@ -1,4 +1,4 @@
-"""Tab 3: Geospatial & Regional Transfer Pressure Analytics."""
+"""Tab 2: Geospatial Maps, ECVR Hierarchical Sunburst, & Regional Transfer Pressure."""
 
 from __future__ import annotations
 
@@ -24,8 +24,12 @@ def render_geospatial_tab(
     geojson_dict: dict[str, Any],
     gdf_rally: gpd.GeoDataFrame,
 ) -> None:
-    """Render county choropleth map, constituency rollup, and regional Kruskal-Wallis/Tukey tests."""
-    st.subheader("Geospatial & Regional Transfer Pressure Analytics")
+    """Render ECVR Sunburst, County Choropleth Map, and Regional Statistical Tests."""
+    st.subheader("Geospatial Maps & 2026 ECVR Hierarchical Explorer")
+    st.markdown(
+        "Explore how new voter enrolments, inter-county transfers, and overcrowding risk cluster across "
+        "Kenya's **8 regions**, **47 counties**, and **campaign resource tiers**."
+    )
 
     selected_regions = df_filtered["Region"].unique().tolist()
     selected_counties = df_filtered["county_key"].unique().tolist()
@@ -35,15 +39,45 @@ def render_geospatial_tab(
         gdf_enriched["Region"].isin(selected_regions) & gdf_enriched["county_key"].isin(selected_counties)
     ].copy()
 
-    c_ctrl1, c_ctrl2 = st.columns([2, 1])
+    # 1. Interactive Choropleth Map + 2026 ECVR Sunburst side-by-side / stacked cleanly
+    st.markdown("#### 1. 2026 ECVR Hierarchical Sunburst (Region -> Campaign Tier -> County)")
+    sunburst_df = gdf_counties[gdf_counties["Region"].isin(selected_regions)].copy()
+    if len(sunburst_df) > 0:
+        fig_sun = px.sunburst(
+            sunburst_df,
+            path=["Region", "Campaign_Strategy", "County"],
+            values="Enrolments",
+            color="Efficiency",
+            color_continuous_scale="RdYlGn",
+            hover_data=["Transfers", "Transfer_Pressure"],
+            title="ECVR Enrolment Volume & Efficiency (%) by Region and Resource Tier",
+            height=500,
+        )
+        fig_sun.update_layout(margin=dict(l=10, r=10, t=45, b=10))
+        st.plotly_chart(fig_sun, width="stretch")
+
+    with st.expander("What Do These Figures Mean? (Reading the Sunburst)", expanded=False):
+        st.markdown(
+            "- **Slice Size:** Represents total new youth enrolments in each Region, Tier, and County.\n"
+            "- **Color (Efficiency %):** Green indicates high administrative efficiency (new enrolments dominating transfers); "
+            "amber/red indicates high transfer churn where voters are shifting across county borders.\n"
+            "- **Click any Region or Tier** in the chart to zoom in on its counties."
+        )
+
+    st.markdown("---")
+
+    # 2. County Choropleth Map
+    st.markdown("#### 2. Interactive County Capacity & Transfer Pressure Map")
+    c_ctrl1, c_ctrl2 = st.columns([2.2, 1])
     with c_ctrl1:
         map_metric = st.radio(
-            "Choropleth Metric",
-            options=["Transfer_Pressure", "Bottleneck_Risk_Rate", "Avg_Voters_Per_Stream"],
+            "Select Map Metric",
+            options=["Transfer_Pressure", "Bottleneck_Risk_Rate", "Avg_Voters_Per_Stream", "Enrolments"],
             format_func=lambda m: {
                 "Transfer_Pressure": "Transfer Pressure (%)",
                 "Bottleneck_Risk_Rate": "Bottleneck Risk Rate (%)",
                 "Avg_Voters_Per_Stream": "Average Voters / Stream",
+                "Enrolments": "New Enrolments (2026 ECVR)",
             }[m],
             horizontal=True,
         )
@@ -63,7 +97,7 @@ def render_geospatial_tab(
             zoom=5.1,
             center={"lat": 0.25, "lon": 37.9},
             opacity=0.78,
-            height=500,
+            height=520,
         )
         if show_rally and len(gdf_rally) > 0:
             rally_view = gdf_rally[gdf_rally["county_key"].isin(selected_counties)]
@@ -83,21 +117,23 @@ def render_geospatial_tab(
                     )
                 )
         fig_map.update_layout(margin=dict(l=0, r=0, t=10, b=0))
-        st.plotly_chart(fig_map, use_container_width=True)
+        st.plotly_chart(fig_map, width="stretch")
     else:
         st.info("No county polygons match the active global filters.")
 
     st.markdown("---")
-    st.markdown("#### Regional Transfer Pressure Diagnostics (Kruskal-Wallis & Tukey HSD)")
+
+    # 3. Regional Transfer Pressure Diagnostics
+    st.markdown("#### 3. Regional Transfer Pressure Diagnostics (Kruskal-Wallis & Tukey HSD)")
     reg_tests = compute_regional_hypothesis_tests(gdf_counties)
     shapiro_w, shapiro_p = reg_tests["shapiro"]
     levene_w, levene_p = reg_tests["levene"]
     kw_h, kw_p = reg_tests["kruskal"]
 
     st.info(
-        f"**Normality (Shapiro-Wilk):** W = {shapiro_w:.4f}, p = {shapiro_p:.4f} (non-normal, right-skewed)  |  "
-        f"**Homoscedasticity (Levene):** W = {levene_w:.4f}, p = {levene_p:.4f}  |  "
-        f"**Kruskal-Wallis:** H = {kw_h:.4f}, p = {kw_p:.4f} (statistically significant regional effect)"
+        f"**Shapiro-Wilk Normality:** W = {shapiro_w:.4f}, p = {shapiro_p:.4f} (right-skewed)  |  "
+        f"**Levene Homoscedasticity:** W = {levene_w:.4f}, p = {levene_p:.4f}  |  "
+        f"**Kruskal-Wallis:** H = {kw_h:.4f}, p = {kw_p:.4f} (statistically significant regional divergence)"
     )
 
     col_box, col_tbl = st.columns([1.15, 1.0])
@@ -111,19 +147,19 @@ def render_geospatial_tab(
             hover_name="County",
             template="plotly_white",
             title="Regional Transfer Pressure Distribution (%)",
-            height=400,
+            height=420,
         )
         fig_box.update_layout(showlegend=False, xaxis_tickangle=-30, margin=dict(l=10, r=10, t=40, b=10))
-        st.plotly_chart(fig_box, use_container_width=True)
+        st.plotly_chart(fig_box, width="stretch")
 
     with col_tbl:
         st.markdown("**Regional Summary Table**")
-        st.dataframe(reg_tests["regional_table"], use_container_width=True, hide_index=True)
+        st.dataframe(reg_tests["regional_table"], width="stretch", hide_index=True)
 
         st.markdown("**Tukey HSD Significant Pairwise Contrasts (p-adj < 0.05)**")
         tukey_sig = reg_tests["tukey_df"][reg_tests["tukey_df"]["p-adj"] < 0.05]
-        st.dataframe(tukey_sig, use_container_width=True, hide_index=True)
+        st.dataframe(tukey_sig, width="stretch", hide_index=True)
 
     with st.expander("Constituency-Level Bottleneck Aggregation (Admin-2)", expanded=False):
         const_df = build_constituency_summary(df_filtered)
-        st.dataframe(const_df, use_container_width=True, hide_index=True)
+        st.dataframe(const_df, width="stretch", hide_index=True)

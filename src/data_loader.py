@@ -7,6 +7,7 @@ from typing import Any
 
 import geopandas as gpd
 import joblib
+import numpy as np
 import pandas as pd
 import streamlit as st
 
@@ -21,8 +22,11 @@ from src.config import (
     SCALER_PATH,
     SHAP_EXPLAINER_PATH,
     TARGET_COL,
+    TEST_EVAL_V11_PATH,
     TEST_PREDICTIONS_PATH,
     XGB_MODEL_PATH,
+    XGB_V11_CALIBRATED_PATH,
+    XGB_V11_WEIGHTED_PATH,
 )
 
 REQUIRED_PARQUET_COLS = set(FEATURE_COLS) | {
@@ -70,7 +74,6 @@ def load_centres_data() -> pd.DataFrame:
     df["Transfer_Pressure"] = df["Transfer_Pressure"].round(2)
     df["county_key"] = _normalize_county_key(df["county_gis"] if "county_gis" in df.columns else df["county_name"])
 
-    # Synthetic padding anomaly: multi-stream centres (>2 streams) with exact 0.0 variance (N=819)
     df["is_zero_var_anomaly"] = (df["total_streams_2022"] > 2) & (df["stream_variance"] == 0.0)
     df["is_high_crowding"] = df["avg_voters_per_stream"] >= BOTTLENECK_STREAM_THRESHOLD
     df["Veracity_Status"] = df["is_zero_var_anomaly"].map(
@@ -115,8 +118,15 @@ def load_rally_catchments() -> gpd.GeoDataFrame:
 
 @st.cache_resource(show_spinner=False)
 def load_ml_artifacts() -> dict[str, Any]:
-    """Load pre-serialized scaler, tuned XGBoost model, SHAP explainer, and LIME reference."""
-    required = [SCALER_PATH, XGB_MODEL_PATH, SHAP_EXPLAINER_PATH, LIME_REFERENCE_PATH]
+    """Load pre-serialized v1.0 & v1.1 models, scaler, SHAP explainer, and LIME reference."""
+    required = [
+        SCALER_PATH,
+        XGB_MODEL_PATH,
+        XGB_V11_WEIGHTED_PATH,
+        XGB_V11_CALIBRATED_PATH,
+        SHAP_EXPLAINER_PATH,
+        LIME_REFERENCE_PATH,
+    ]
     missing = [str(p) for p in required if not p.exists()]
     if missing:
         raise FileNotFoundError(
@@ -126,8 +136,21 @@ def load_ml_artifacts() -> dict[str, Any]:
     return {
         "scaler": joblib.load(SCALER_PATH),
         "xgb_model": joblib.load(XGB_MODEL_PATH),
+        "xgb_v11_weighted": joblib.load(XGB_V11_WEIGHTED_PATH),
+        "xgb_v11_calibrated": joblib.load(XGB_V11_CALIBRATED_PATH),
         "shap_explainer": joblib.load(SHAP_EXPLAINER_PATH),
         "lime_reference": joblib.load(LIME_REFERENCE_PATH),
+    }
+
+
+@st.cache_data(show_spinner=False)
+def load_test_eval_v11() -> dict[str, np.ndarray]:
+    """Load v1.1 test evaluation arrays (y_test, raw_probs, cal_probs)."""
+    data = np.load(TEST_EVAL_V11_PATH)
+    return {
+        "y_test": data["y_test"],
+        "raw_probs": data["raw_probs"],
+        "cal_probs": data["cal_probs"],
     }
 
 

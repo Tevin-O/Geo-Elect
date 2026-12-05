@@ -5,10 +5,11 @@ from __future__ import annotations
 import streamlit as st
 
 from src.components.calibration_lab import render_calibration_tab
+from src.components.future_roadmap import render_future_works_tab
 from src.components.geospatial import render_geospatial_tab
+from src.components.governance import render_governance_tab
 from src.components.overview import render_overview_tab
 from src.components.styles import inject_editorial_css
-from src.components.veracity_audit import render_veracity_tab
 from src.components.xai_simulator import render_xai_simulator_tab
 from src.data_loader import (
     load_centres_data,
@@ -16,62 +17,96 @@ from src.data_loader import (
     load_ml_artifacts,
     load_model_benchmarks,
     load_rally_catchments,
+    load_test_eval_v11,
     load_test_predictions,
 )
 
 
 def main() -> None:
     st.set_page_config(
-        page_title="Electoral Logistics & Bottleneck Intelligence Platform",
+        page_title="Kenya Electoral Logistics & August 2027 Readiness Platform",
         layout="wide",
         initial_sidebar_state="expanded",
     )
     inject_editorial_css()
 
-    # Load Gold Parquet, GeoJSON, and pre-serialized ML artifacts (zero-retrain runtime)
+    # Load Gold Parquet, GeoJSON, and pre-serialized v1.1 ML artifacts (zero-retrain runtime)
     df_centres = load_centres_data()
     gdf_counties, geojson_dict = load_county_geospatial()
     gdf_rally = load_rally_catchments()
     artifacts = load_ml_artifacts()
+    eval_data = load_test_eval_v11()
     test_pred_df = load_test_predictions()
     benchmarks = load_model_benchmarks()
 
-    # Header Banner
+    # Presentation Welcome Banner
     st.markdown(
         """
         <div class="header-banner">
-            <h2 style="margin:0;">Electoral Logistics, Data Veracity & Bottleneck Intelligence Platform</h2>
-            <p style="margin:0.25rem 0 0 0; color:#475569; font-size:0.92rem;">
-                Zero-Leakage XGBoost Bottleneck Risk Engine | SHAP &amp; LIME Explainability | Forensic Stream Veracity Audit
+            <h2 style="margin:0;">Kenya Electoral Logistics, Data Veracity &amp; August 2027 Readiness Platform</h2>
+            <p style="margin:0.35rem 0 0 0; color:#475569; font-size:0.94rem;">
+                <strong>What this platform does:</strong> Audits <strong>27,187 IEBC registration centres</strong> (45,931 streams, 22.02M voters)
+                reconciled against the April 2026 ECVR registration &amp; transfer snapshot, uses <strong>calibrated XGBoost (v1.1)</strong>
+                to flag stations exceeding 550 voters/stream, and lets citizens, planners, and researchers test stream additions interactively.
             </p>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
+    with st.expander("About This Platform & Live Presentation Guide (Start Here)", expanded=False):
+        st.markdown(
+            "1. **National Overview & Veracity (Tab 1):** View national totals, IEBC vs. ELOG reconciliation deltas, and the 819 zero-variance polling anomalies.\n"
+            "2. **Maps & ECVR Sunburst (Tab 2):** Explore interactive regional/county choropleths, the hierarchical enrolment sunburst, and Kruskal-Wallis tests.\n"
+            "3. **County Search & Simulator (Tab 3):** Search any county or polling centre (default: *Eugene Wamalwa Pri. Sch*), inspect SHAP & LIME drivers, download a County Action Brief, and simulate adding streams.\n"
+            "4. **Calibration & Fairness Audit (Tab 4):** Test v1.1 threshold presets (`0.25`, `0.30`, `0.45`) and inspect ASAL vs. Urban/Agrarian recall equity.\n"
+            "5. **August 2027 & v2.0 Roadmap (Tab 5):** Review actionable 2027 logistics recommendations and upcoming research extensions.\n"
+            "6. **Privacy & Legal Compliance (Tab 6):** Read our Kenya Data Protection Act (2019) & Constitution Art. 38/81 compliance statement."
+        )
+
     # Persistent Global Sidebar Filters
     with st.sidebar:
         st.header("Global Scope Filters")
 
         all_regions = sorted(df_centres["Region"].dropna().unique().tolist())
-        sel_regions = st.multiselect("Region", options=all_regions, default=all_regions)
+        sel_regions = st.multiselect(
+            "Region",
+            options=all_regions,
+            default=all_regions,
+            help="Filter all national KPIs, maps, and tables by Kenyan geographic region.",
+        )
         active_regions = sel_regions if sel_regions else all_regions
 
         df_r = df_centres[df_centres["Region"].isin(active_regions)]
         avail_counties = sorted(df_r["county_name"].dropna().unique().tolist())
-        sel_counties = st.multiselect("County (optional)", options=avail_counties, default=[])
+        sel_counties = st.multiselect(
+            "County (optional)",
+            options=avail_counties,
+            default=[],
+            help="Narrow down to one or more specific counties.",
+        )
 
         df_rc = df_r[df_r["county_name"].isin(sel_counties)] if sel_counties else df_r
         avail_consts = sorted(df_rc["constituency_code"].dropna().unique().tolist())
-        sel_consts = st.multiselect("Constituency Code (optional)", options=avail_consts, default=[])
+        sel_consts = st.multiselect(
+            "Constituency Code (optional)",
+            options=avail_consts,
+            default=[],
+            help="Narrow down to specific Admin-2 constituency codes.",
+        )
 
         risk_options = ["All Centres", "Bottleneck Risk (>=550)", "Normal Capacity (<550)"]
-        sel_risk = st.radio("Risk Status", options=risk_options, index=0)
+        sel_risk = st.radio(
+            "Capacity Risk Status",
+            options=risk_options,
+            index=0,
+            help="Filter by whether a centre exceeds the 550 voters/stream bottleneck threshold.",
+        )
 
         st.markdown("---")
         st.caption(
             "Data Governance: Aggregated public polling & ECVR statistics. "
-            "Zero PII processed; all runtime ML inference uses pre-serialized artifacts."
+            "Zero PII processed (KDPA 2019 compliant); runtime inference uses pre-serialized v1.1 artifacts."
         )
 
     # Apply Global Filters
@@ -79,27 +114,30 @@ def main() -> None:
     if sel_risk != "All Centres":
         df_filtered = df_filtered[df_filtered["Risk_Status"] == sel_risk]
 
-    # 5-Tab Analytical Workspace
-    tab1, tab2, tab3, tab4, tab5 = st.tabs(
+    # 6-Tab Public-Ready Architecture
+    tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
         [
-            "Executive Overview",
-            "Forensic Veracity Audit",
-            "Geospatial & Transfer Pressure",
-            "Threshold Calibration Lab",
-            "Explainable AI & Simulator",
+            "1. Overview & Veracity",
+            "2. Maps & Sunburst",
+            "3. County Search & Simulator",
+            "4. Calibration & Fairness",
+            "5. Aug 2027 & v2.0 Roadmap",
+            "6. Privacy & Legal",
         ]
     )
 
     with tab1:
         render_overview_tab(df_filtered, df_centres)
     with tab2:
-        render_veracity_tab(df_filtered)
-    with tab3:
         render_geospatial_tab(df_filtered, gdf_counties, geojson_dict, gdf_rally)
+    with tab3:
+        render_xai_simulator_tab(df_filtered, test_pred_df, artifacts, benchmarks)
     with tab4:
-        render_calibration_tab(test_pred_df, benchmarks)
+        render_calibration_tab(eval_data, benchmarks)
     with tab5:
-        render_xai_simulator_tab(df_filtered, test_pred_df, artifacts)
+        render_future_works_tab()
+    with tab6:
+        render_governance_tab()
 
 
 if __name__ == "__main__":

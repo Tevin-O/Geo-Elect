@@ -36,7 +36,7 @@
       "Test ROC-AUC": 0.722
     },
     {
-      "Model": "Tuned XGBoost",
+      "Model": "Tuned XGBoost (v1.0)",
       "Train Accuracy": 0.7866,
       "Test Accuracy": 0.7764,
       "Overfit Gap": 0.0102,
@@ -1081,7 +1081,7 @@
       ],
       "auc": 0.722
     },
-    "Tuned XGBoost": {
+    "Tuned XGBoost (v1.0)": {
       "fpr": [
         0.0,
         0.0,
@@ -1387,6 +1387,99 @@
         1.0
       ],
       "auc": 0.7281
+    },
+    "Calibrated XGBoost (v1.1)": {
+      "fpr": [
+        0.0,
+        0.00025,
+        0.00325,
+        0.00325,
+        0.00325,
+        0.0045,
+        0.00574,
+        0.01224,
+        0.01224,
+        0.01224,
+        0.01773,
+        0.01823,
+        0.02398,
+        0.05844,
+        0.05869,
+        0.05944,
+        0.05994,
+        0.07243,
+        0.07243,
+        0.17333,
+        0.18556,
+        0.19705,
+        0.1973,
+        0.28222,
+        0.28297,
+        0.35664,
+        0.51149,
+        0.55919,
+        0.58242,
+        0.58292,
+        0.58442,
+        0.58442,
+        0.58691,
+        0.61389,
+        0.61414,
+        0.70829,
+        0.74825,
+        0.82293,
+        0.83092,
+        0.87338,
+        0.95579,
+        0.96154,
+        1.0
+      ],
+      "tpr": [
+        0.0,
+        0.12134,
+        0.15551,
+        0.1569,
+        0.1576,
+        0.16876,
+        0.17225,
+        0.19596,
+        0.19735,
+        0.19805,
+        0.20642,
+        0.20642,
+        0.22106,
+        0.29986,
+        0.29986,
+        0.29986,
+        0.29986,
+        0.32078,
+        0.32148,
+        0.46374,
+        0.48117,
+        0.5007,
+        0.5007,
+        0.60879,
+        0.61018,
+        0.67713,
+        0.80195,
+        0.83333,
+        0.84658,
+        0.84658,
+        0.84798,
+        0.84868,
+        0.85146,
+        0.86192,
+        0.86262,
+        0.91004,
+        0.92678,
+        0.96095,
+        0.96234,
+        0.97908,
+        0.99791,
+        0.99791,
+        1.0
+      ],
+      "auc": 0.7293
     }
   },
   "pr_curves": {
@@ -2422,7 +2515,7 @@
         1.0
       ]
     },
-    "Tuned XGBoost": {
+    "Tuned XGBoost (v1.0)": {
       "recall": [
         1.0,
         0.99791,
@@ -2727,11 +2820,235 @@
         1.0,
         1.0
       ]
+    },
+    "Calibrated XGBoost (v1.1)": {
+      "recall": [
+        1.0,
+        0.99791,
+        0.99791,
+        0.97908,
+        0.96234,
+        0.96095,
+        0.92678,
+        0.91004,
+        0.86262,
+        0.86192,
+        0.85146,
+        0.84868,
+        0.84798,
+        0.84658,
+        0.84658,
+        0.83333,
+        0.80195,
+        0.67713,
+        0.61018,
+        0.60879,
+        0.5007,
+        0.5007,
+        0.48117,
+        0.46374,
+        0.32148,
+        0.32078,
+        0.29986,
+        0.29986,
+        0.29986,
+        0.29986,
+        0.22106,
+        0.20642,
+        0.20642,
+        0.20642,
+        0.19805,
+        0.19735,
+        0.19596,
+        0.17225,
+        0.16876,
+        0.1576,
+        0.1569,
+        0.15551,
+        0.12134,
+        0.0
+      ],
+      "precision": [
+        0.2637,
+        0.27097,
+        0.27216,
+        0.28647,
+        0.29318,
+        0.29489,
+        0.30728,
+        0.31514,
+        0.33469,
+        0.3346,
+        0.34192,
+        0.34214,
+        0.34196,
+        0.34216,
+        0.34236,
+        0.34799,
+        0.3596,
+        0.40475,
+        0.43576,
+        0.43585,
+        0.47613,
+        0.47644,
+        0.48151,
+        0.48933,
+        0.61385,
+        0.61333,
+        0.64179,
+        0.64371,
+        0.64662,
+        0.64759,
+        0.76755,
+        0.80217,
+        0.80435,
+        0.80654,
+        0.85285,
+        0.85241,
+        0.85152,
+        0.91481,
+        0.93077,
+        0.94561,
+        0.94538,
+        0.94492,
+        0.99429,
+        1.0
+      ]
     }
   },
   "xgb_cv_roc_auc": 0.7354,
+  "v11_metrics": {
+    "pos_weight": 2.79,
+    "raw_auc": 0.7294,
+    "cal_auc": 0.7293,
+    "raw_brier": 0.1987,
+    "cal_brier": 0.16,
+    "brier_reduction_pct": 19.5
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 0.2,
+      "precision": 0.342,
+      "recall": 0.848,
+      "f1": 0.487,
+      "flagged_centres": 3556,
+      "missed_bottlenecks": 218
+    },
+    {
+      "threshold": 0.25,
+      "precision": 0.405,
+      "recall": 0.677,
+      "f1": 0.507,
+      "flagged_centres": 2399,
+      "missed_bottlenecks": 463
+    },
+    {
+      "threshold": 0.3,
+      "precision": 0.476,
+      "recall": 0.501,
+      "f1": 0.488,
+      "flagged_centres": 1507,
+      "missed_bottlenecks": 716
+    },
+    {
+      "threshold": 0.35,
+      "precision": 0.614,
+      "recall": 0.321,
+      "f1": 0.422,
+      "flagged_centres": 751,
+      "missed_bottlenecks": 973
+    },
+    {
+      "threshold": 0.4,
+      "precision": 0.648,
+      "recall": 0.3,
+      "f1": 0.41,
+      "flagged_centres": 664,
+      "missed_bottlenecks": 1004
+    },
+    {
+      "threshold": 0.45,
+      "precision": 0.768,
+      "recall": 0.221,
+      "f1": 0.343,
+      "flagged_centres": 413,
+      "missed_bottlenecks": 1117
+    },
+    {
+      "threshold": 0.5,
+      "precision": 0.807,
+      "recall": 0.206,
+      "f1": 0.329,
+      "flagged_centres": 367,
+      "missed_bottlenecks": 1138
+    }
+  ],
+  "permutation_importance": [
+    {
+      "Feature": "total_streams_2022",
+      "Label": "Allocated Polling Streams (2022)",
+      "AUC_Drop_Mean": 0.0727,
+      "AUC_Drop_Std": 0.0042
+    },
+    {
+      "Feature": "ward_centre_count",
+      "Label": "Ward Registration Centres",
+      "AUC_Drop_Mean": 0.0384,
+      "AUC_Drop_Std": 0.0028
+    },
+    {
+      "Feature": "Enrolments",
+      "Label": "County New Enrolments (ECVR)",
+      "AUC_Drop_Mean": 0.0198,
+      "AUC_Drop_Std": 0.0021
+    },
+    {
+      "Feature": "Transfers",
+      "Label": "County Inter-County Transfers",
+      "AUC_Drop_Mean": 0.0162,
+      "AUC_Drop_Std": 0.0023
+    },
+    {
+      "Feature": "Efficiency",
+      "Label": "County ECVR Efficiency (%)",
+      "AUC_Drop_Mean": 0.0117,
+      "AUC_Drop_Std": 0.0025
+    },
+    {
+      "Feature": "nearby_schools_1km",
+      "Label": "Nearby Schools (1km Radius)",
+      "AUC_Drop_Mean": 0.0017,
+      "AUC_Drop_Std": 0.0004
+    },
+    {
+      "Feature": "Transfer_Pressure",
+      "Label": "County Transfer Pressure (%)",
+      "AUC_Drop_Mean": 0.0005,
+      "AUC_Drop_Std": 0.0003
+    }
+  ],
+  "asal_audit": [
+    {
+      "Zone": "ASAL Frontier",
+      "Total_Centres": 11183,
+      "OSM_1km_Match_Pct": 2.0,
+      "Bottleneck_Rate_Pct": 17.3,
+      "Uncalibrated_v10_Recall_Pct": 15.4,
+      "Calibrated_v11_Recall_025_Pct": 42.8,
+      "Calibrated_v11_Recall_020_Pct": 60.7
+    },
+    {
+      "Zone": "Urban / Agrarian",
+      "Total_Centres": 16004,
+      "OSM_1km_Match_Pct": 3.4,
+      "Bottleneck_Rate_Pct": 32.7,
+      "Uncalibrated_v10_Recall_Pct": 25.8,
+      "Calibrated_v11_Recall_025_Pct": 77.4,
+      "Calibrated_v11_Recall_020_Pct": 94.2
+    }
+  ],
   "test_size": 5438,
   "test_positives": 1434,
   "test_negatives": 4004,
-  "shap_base_value": -1.0343654155731201
+  "shap_base_value": 0.007422605529427528
 }

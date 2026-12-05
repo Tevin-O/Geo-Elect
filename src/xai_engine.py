@@ -46,11 +46,13 @@ def explain_single_centre_shap(
     scaler: Any,
     xgb_model: Any,
     shap_explainer: Any,
+    calibrated_model: Any | None = None,
 ) -> dict[str, Any]:
     """Compute predicted probability, base value, and exact SHAP contributions for 1 centre."""
     X_raw = row_features[FEATURE_COLS]
     X_scaled = scaler.transform(X_raw)
-    prob = float(xgb_model.predict_proba(X_scaled)[0, 1])
+    prob_model = calibrated_model if calibrated_model is not None else xgb_model
+    prob = float(prob_model.predict_proba(X_scaled)[0, 1])
 
     shap_vals = shap_explainer.shap_values(X_scaled)
     if isinstance(shap_vals, list):
@@ -79,13 +81,13 @@ def explain_single_centre_shap(
 def explain_single_centre_lime(
     X_scaled_row: np.ndarray,
     lime_explainer: LimeTabularExplainer,
-    xgb_model: Any,
+    prob_model: Any,
     num_features: int = 7,
 ) -> pd.DataFrame:
     """Compute local linear surrogate weights via LIME for a single scaled centre."""
     explanation = lime_explainer.explain_instance(
         data_row=X_scaled_row,
-        predict_fn=xgb_model.predict_proba,
+        predict_fn=prob_model.predict_proba,
         num_features=num_features,
     )
     items = explanation.as_list()
