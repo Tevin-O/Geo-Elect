@@ -1,0 +1,12 @@
+# Virtual environments & caches
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.pytest_cache/
+
+# Secrets & environment files
+.env
+.env.*
+*.pem
+*.key
