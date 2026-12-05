@@ -20,20 +20,29 @@ from src.data_loader import (
     load_test_eval_v11,
     load_test_predictions,
 )
-from src.security import check_session_rate_limit, inject_seo_metadata, render_boot_sequence
+from src.security import (
+    check_session_rate_limit,
+    inject_seo_metadata,
+    is_rogue_bot_request,
+    render_404_page,
+    render_boot_sequence,
+    render_safe_error_screen,
+)
 
 
-def main() -> None:
-    st.set_page_config(
-        page_title="Kenya Electoral Logistics & August 2027 Readiness Platform",
-        layout="wide",
-        initial_sidebar_state="expanded",
-    )
-    inject_editorial_css()
-    inject_seo_metadata()
+def _run_dashboard() -> None:
+    if is_rogue_bot_request():
+        st.warning("Automated scraping and bot traffic are not permitted on this civic platform.")
+        st.stop()
 
     if not check_session_rate_limit():
         st.warning("Rate limit reached. Please wait a few seconds before sending more requests.")
+        st.stop()
+
+    # Handle unknown ?page= routes with a clean 404 screen
+    requested_page = st.query_params.get("page", "")
+    if requested_page and requested_page not in {"home", "dashboard"}:
+        render_404_page(requested_page)
         st.stop()
 
     render_boot_sequence()
@@ -146,6 +155,20 @@ def main() -> None:
         render_future_works_tab()
     with tab6:
         render_governance_tab()
+
+
+def main() -> None:
+    st.set_page_config(
+        page_title="Kenya Election Watch 2027 | IEBC Capacity & Readiness Platform",
+        layout="wide",
+        initial_sidebar_state="expanded",
+    )
+    inject_editorial_css()
+    inject_seo_metadata()
+    try:
+        _run_dashboard()
+    except Exception:
+        render_safe_error_screen()
 
 
 if __name__ == "__main__":

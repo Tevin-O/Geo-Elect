@@ -45,5 +45,6 @@ def render_governance_tab() -> None:
         st.markdown(
             "1. **IEBC 2022 Polling Station Register Baseline:** `27,187` registration centres, `45,931` streams, `22,016,844` registered voters.\n"
             "2. **IEBC Official ECVR Press Release (23 Apr 2026) & Enriched ELOG ECVR Snapshot:** `47` counties.\n"
-            "3. **HDX Administrative Boundaries & OpenStreetMap (OSM):** County polygons and `1 km` nearby school proximity counts."
+            "3. **HDX Administrative Boundaries & OpenStreetMap (OSM):** County polygons and `1 km` nearby school proximity counts.\n\n"
+            "**Authors:** Anonymous (Independent Civic Research Collective) — published strictly for public election preparedness and transparency."
         )

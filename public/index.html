@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kenya Election Watch 2027 | IEBC Polling Capacity &amp; Transparency Audit</title>
+  <meta name="description" content="Independent audit of 27,187 IEBC polling centres, 45,931 streams, and April 2026 ECVR voter transfers with August 2027 election readiness recommendations. Authors: Anonymous." />
+  <meta name="keywords" content="IEBC, Kenya 2027 elections, election transparency, IEBC voter registration, ECVR voter transfers, polling station bottleneck, Kenya election readiness" />
+  <meta name="author" content="Anonymous" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="Kenya Election Watch 2027 | IEBC Polling Capacity &amp; Transparency Audit" />
+  <meta property="og:description" content="Explore 27,187 IEBC polling centres, 819 zero-variance stream anomalies, and August 2027 capacity recommendations. Authors: Anonymous." />
+  <meta property="og:type" content="website" />
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif; background: #F8FAFC; color: #1E293B; margin: 0; padding: 2rem 1.25rem; line-height: 1.6; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .hero { background: #FFFFFF; border: 1px solid #CBD5E1; border-left: 5px solid #1B365D; border-radius: 8px; padding: 2rem; margin-bottom: 1.5rem; }
+    h1, h2 { color: #1B365D; margin-top: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .kpi { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 1rem 1.2rem; }
+    .kpi strong { display: block; font-size: 1.5rem; color: #1B365D; }
+    .card { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 1.5rem; margin-bottom: 1.25rem; }
+    .btn { display: inline-block; background: #1B365D; color: #FFFFFF; text-decoration: none; padding: 0.75rem 1.35rem; border-radius: 6px; font-weight: 600; margin-top: 0.5rem; }
+    footer { text-align: center; color: #64748B; font-size: 0.85rem; margin-top: 2rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>Kenya Election Watch 2027 — IEBC Capacity &amp; Transparency Audit</h1>
+      <p>An independent, zero-PII civic-analytics audit of Kenya's <strong>27,187 IEBC registration centres</strong>, <strong>45,931 polling streams</strong>, and <strong>22.02 million baseline voters</strong> reconciled against the April 2026 ECVR registration and transfer snapshot.</p>
+      <p><strong>Authors:</strong> Anonymous (Independent Civic Research Collective)</p>
+      <a class="btn" href="https://kenya-election-watch-2027.streamlit.app" rel="noopener noreferrer">Launch Interactive Dashboard</a>
+    </div>
+
+    <div class="grid">
+      <div class="kpi"><strong>27,187</strong>Polling Centres Audited</div>
+      <div class="kpi"><strong>7,168 (26.4%)</strong>High-Risk Centres (&ge;550/stream)</div>
+      <div class="kpi"><strong>819 (3.01%)</strong>Zero-Variance Stream Anomalies</div>
+      <div class="kpi"><strong>0.1600</strong>Calibrated XGBoost v1.1 Brier Score</div>
+    </div>
+
+    <div class="card">
+      <h2>August 2027 Election Readiness Recommendations</h2>
+      <ul>
+        <li><strong>Pre-Cycle Stream Reallocation:</strong> Add polling streams to spatially isolated, overloaded schools (such as <em>Eugene Wamalwa Primary School</em> in Trans Nzoia, 627.4 voters/stream, 0 nearby schools within 1 km) before register certification.</li>
+        <li><strong>Dual-Track Resource Deployment:</strong> Separate high-percentage transfer-shock counties (North Eastern 16.41%, Nairobi 12.93%, Central 12.44%) from high-volume expansion counties (Rift Valley 46,240 transfers).</li>
+        <li><strong>Forensic Register Verification:</strong> Audit the 819 multi-stream centres with zero intra-centre stream variance (&sigma;&sup2; = 0.0) during the statutory inspection window.</li>
+        <li><strong>ASAL Equity Thresholds:</strong> Apply lower alert cutoffs (&tau; = 0.20) in ASAL frontier counties to offset sparse OpenStreetMap coverage under Constitution Article 38 &amp; KDPA (2019).</li>
+      </ul>
+    </div>
+
+    <footer>
+      Compliant with the Kenya Data Protection Act (2019) &amp; Constitution of Kenya (2010) Art. 38 &amp; 81. Zero PII processed. Authors: Anonymous.
+    </footer>
+  </div>
+</body>
+</html>
